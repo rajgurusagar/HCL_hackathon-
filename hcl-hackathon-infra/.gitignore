@@ -1,0 +1,4 @@
+terraform_infrastructure/*.tfstate
+terraform_infrastructure/.terraform
+terraform_infrastructure/.terraform*
+terraform-provider-aws_v6.0.0_x5.exe

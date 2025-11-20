@@ -1,0 +1,52 @@
+name: 'Terraform IaC'
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'terraform/**' # files are in a 'terraform' directory
+  workflow_dispatch:
+
+jobs:
+  terraform:
+    name: 'Terraform Plan and Apply'
+    runs-on: ubuntu-latest
+    
+    env:
+      AWS_REGION: us-east-1 # Match the region in your main.tf
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.x
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }} # If using Terraform Cloud
+
+      - name: Terraform Init
+        run: terraform init
+        working-directory: ./terraform # Adjust path
+
+      - name: Terraform Format and Validate
+        run: terraform fmt -check && terraform validate
+        working-directory: ./terraform
+
+      - name: Terraform Plan
+        run: terraform plan -no-color -out=tfplan
+        working-directory: ./terraform
+        
+      # Optional: Add a step for manual approval before apply in a real-world scenario
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan
+        working-directory: ./terraform
